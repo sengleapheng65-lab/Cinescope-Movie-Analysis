@@ -402,14 +402,32 @@ function renderYearTrend(years) {
 function renderPopularityScatter(points) {
   const container = $('popularity-scatter');
   if (!container || !points.length) return;
-  const width = 900, height = 320, left = 54, right = 24, top = 18, bottom = 46;
+  const width = 900, height = 420, left = 54, right = 24, top = 18, bottom = 52;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
   const maxPopularity = Math.max(...points.map(item => Number(item.popularity) || 0), 1);
   const x = value => left + (Number(value) || 0) / maxPopularity * plotWidth;
   const y = value => top + plotHeight - Math.max(0, Math.min(10, Number(value) || 0)) / 10 * plotHeight;
   const grid = [0, 2, 4, 6, 8, 10].map(value => `<line x1="${left}" x2="${width-right}" y1="${y(value)}" y2="${y(value)}"></line><text x="${left-10}" y="${y(value)+4}" text-anchor="end">${value}</text>`).join('');
-  const dots = points.map(item => `<circle cx="${x(item.popularity)}" cy="${y(item.rating)}" r="4" tabindex="0"><title>${escapeHtml(item.title)} · rating ${Number(item.rating).toFixed(1)} · popularity ${Number(item.popularity).toFixed(1)}</title></circle>`).join('');
-  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Movie popularity compared with rating"><g class="scatter-grid">${grid}</g><line class="scatter-axis" x1="${left}" x2="${width-right}" y1="${top+plotHeight}" y2="${top+plotHeight}"></line><line class="scatter-axis" x1="${left}" x2="${left}" y1="${top}" y2="${top+plotHeight}"></line><text class="scatter-label" x="${left + plotWidth / 2}" y="${height - 8}" text-anchor="middle">Popularity</text><text class="scatter-label" transform="translate(14 ${top + plotHeight / 2}) rotate(-90)" text-anchor="middle">Rating</text><g class="scatter-points">${dots}</g></svg>`;
+  const xTicks = Array.from({length: 6}, (_, index) => maxPopularity * index / 5);
+  const xAxisLabels = xTicks.map(value => `<line x1="${x(value)}" x2="${x(value)}" y1="${top+plotHeight}" y2="${top+plotHeight+6}"></line><text x="${x(value)}" y="${height-26}" text-anchor="middle">${Math.round(value).toLocaleString()}</text>`).join('');
+  const dots = points.map(item => `<circle cx="${x(item.popularity)}" cy="${y(item.rating)}" r="5" tabindex="0" data-movie-title="${escapeHtml(item.title)}" data-movie-rating="${Number(item.rating).toFixed(1)}" data-movie-popularity="${Number(item.popularity).toFixed(1)}"></circle>`).join('');
+  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Movie popularity compared with rating"><g class="scatter-grid">${grid}</g><line class="scatter-axis" x1="${left}" x2="${width-right}" y1="${top+plotHeight}" y2="${top+plotHeight}"></line><line class="scatter-axis" x1="${left}" x2="${left}" y1="${top}" y2="${top+plotHeight}"></line><g class="scatter-x-ticks">${xAxisLabels}</g><text class="scatter-label" x="${left + plotWidth / 2}" y="${height - 8}" text-anchor="middle">Popularity</text><text class="scatter-label" transform="translate(14 ${top + plotHeight / 2}) rotate(-90)" text-anchor="middle">Rating</text><g class="scatter-points">${dots}</g></svg><div class="scatter-tooltip" role="status" aria-live="polite"></div>`;
+  const tooltip = container.querySelector('.scatter-tooltip');
+  container.querySelectorAll('.scatter-points circle').forEach(point => {
+    const showTooltip = event => {
+      tooltip.innerHTML = `<strong>${point.dataset.movieTitle}</strong><span>Rating: ${point.dataset.movieRating}</span><span>Popularity: ${point.dataset.moviePopularity}</span>`;
+      tooltip.hidden = false;
+      const bounds = container.getBoundingClientRect();
+      const nearRightEdge = event.clientX > bounds.left + bounds.width * 0.72;
+      tooltip.style.left = `${event.clientX - bounds.left + (nearRightEdge ? -190 : 12)}px`;
+      tooltip.style.top = `${event.clientY - bounds.top + 12}px`;
+    };
+    point.addEventListener('mouseenter', showTooltip);
+    point.addEventListener('mousemove', showTooltip);
+    point.addEventListener('focus', showTooltip);
+    point.addEventListener('mouseleave', () => { tooltip.hidden = true; });
+    point.addEventListener('blur', () => { tooltip.hidden = true; });
+  });
 }
 function loadPythonAnalytics() { fetch('/api/analytics').then(response => response.ok ? response.json() : Promise.reject()).then(data => { const section = document.querySelector('.analytics'); if (!section || $('genre-analysis')) return; const summary = data.summary || {}; section.insertAdjacentHTML('afterbegin', `<div class="rating-summary"><div><b>${Number(summary.average_rating || 0).toFixed(2)}</b><span>Average rating</span></div><div><b>${Number(summary.median_rating || 0).toFixed(2)}</b><span>Median rating</span></div><div><b>${Number(summary.rating_std || 0).toFixed(2)}</b><span>Rating standard deviation</span></div></div>`); renderYearTrend(data.years || []); section.insertAdjacentHTML('beforeend', '<div id="popularity-analysis" class="popularity-analysis"><div class="section-head"><div><small>POPULARITY VS. RATING · PYTHON / PANDAS</small><h3>Do popular movies receive higher ratings?</h3></div><span>Hover over a point for movie details</span></div><div id="popularity-scatter" class="popularity-scatter"></div></div><div id="genre-analysis" class="genre-analysis"><div class="section-head"><div><small>GENRE ANALYSIS · PYTHON / PANDAS</small><h3>Average rating by genre</h3></div><span>Top 8 genres by catalog volume</span></div><div id="genre-bars" class="genre-bars"></div></div>'); renderPopularityScatter(data.popularity_rating || []); const topGenres = data.genres.slice(0, 8); const max = Math.max(...topGenres.map(item => Number(item.average_rating)), 1); $('genre-bars').innerHTML = topGenres.map(item => `<div class="genre-row"><span>${escapeHtml(item.genre)}</span><div><i style="width:${Number(item.average_rating) / max * 100}%"></i></div><b>${Number(item.average_rating).toFixed(1)}</b><small>${item.movie_count} films</small></div>`).join(''); }).catch(error => console.warn('Python analytics unavailable.', error)); }
 function escapeHtml(value) {

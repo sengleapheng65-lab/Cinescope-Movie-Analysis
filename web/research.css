@@ -1067,8 +1067,9 @@ button,
 .trend-chart polyline.median-line{stroke:#60a5fa;stroke-width:3;stroke-dasharray:5 4}
 .popularity-analysis{margin-top:46px;padding-top:32px;border-top:1px solid var(--border)}
 .popularity-analysis h3{margin:5px 0 0;font:700 21px "Plus Jakarta Sans"}
-.popularity-scatter{width:100%;overflow-x:auto;margin-top:16px}.popularity-scatter svg{display:block;width:100%;min-width:620px;height:auto}
-.scatter-grid line{stroke:var(--border);stroke-dasharray:2 4}.scatter-grid text{fill:var(--slate);font:10px "JetBrains Mono"}.scatter-axis{stroke:#64748b}.scatter-label{fill:var(--slate);font:10px "JetBrains Mono"}.scatter-points circle{fill:#34d399aa;stroke:#6ee7b7;stroke-width:1.5;cursor:pointer}.scatter-points circle:hover,.scatter-points circle:focus{fill:var(--amber);stroke:#fff;stroke-width:2;outline:none}
+.popularity-scatter{position:relative;width:100%;overflow-x:auto;margin-top:16px}.popularity-scatter svg{display:block;width:100%;min-width:620px;height:auto}
+.scatter-grid line{stroke:var(--border);stroke-dasharray:2 4}.scatter-grid text,.scatter-x-ticks text{fill:var(--slate);font:10px "JetBrains Mono"}.scatter-axis,.scatter-x-ticks line{stroke:#64748b}.scatter-label{fill:var(--slate);font:10px "JetBrains Mono"}.scatter-points circle{fill:#34d399aa;stroke:#6ee7b7;stroke-width:1.5;cursor:pointer}.scatter-points circle:hover,.scatter-points circle:focus{fill:var(--amber);stroke:#fff;stroke-width:2;outline:none}
+.scatter-tooltip{position:absolute;z-index:3;pointer-events:none;min-width:170px;padding:10px 12px;border:1px solid #64748b;border-radius:5px;background:#111923ee;color:#e2e8f0;box-shadow:0 8px 24px #0008;font:10px/1.5 "JetBrains Mono"}.scatter-tooltip[hidden]{display:none}.scatter-tooltip strong,.scatter-tooltip span{display:block}.scatter-tooltip strong{margin-bottom:4px;color:#fff;font:600 12px/1.35 "Plus Jakarta Sans"}.scatter-tooltip span{color:#cbd5e1}
 @media(max-width:600px){.rating-summary{grid-template-columns:1fr}}
 .movie-card {
   cursor: pointer;
