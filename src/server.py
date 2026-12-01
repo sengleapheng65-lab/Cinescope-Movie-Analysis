@@ -51,8 +51,8 @@ def movies_api():
     # Apply filters before pagination so total_pages describes the filtered set.
     if search:
         movies = movies[
-            movies["title"].str.lower().str.contains(search, na=False)
-            | movies["director"].str.lower().str.contains(search, na=False)
+            movies["title"].str.lower().str.contains(search, na=False, regex=False)
+            | movies["director"].str.lower().str.contains(search, na=False, regex=False)
         ]
     if genre:
         movies = movies[movies["genres"].str.contains(genre, na=False)]

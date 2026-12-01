@@ -126,14 +126,12 @@ function setup() {
     ...new Set(movies.flatMap((m) => m.genres.split(", "))),
   ].sort();
   $("genre").innerHTML += genres.map((g) => `<option>${g}</option>`).join("");
-  [
-    "search",
-    "catalog-search",
-    "genre",
-    "rating",
-    "filter-year-slider",
-    "sort",
-  ].forEach((id) => $(id)?.addEventListener("input", render));
+  ["search", "catalog-search"].forEach((id) =>
+    $(id)?.addEventListener("input", handleSearchInput),
+  );
+  ["genre", "rating", "filter-year-slider", "sort"].forEach((id) =>
+    $(id)?.addEventListener("input", render),
+  );
   $("apply-filter-btn")?.addEventListener("click", render);
   $("reset-filter-btn")?.addEventListener("click", resetFilters);
   $("download-dataset")?.addEventListener("click", downloadDataset);
@@ -203,6 +201,24 @@ function setupNavbar() {
 }
 let currentPage = 1;
 const pageSize = 24;
+let searchRequestTimer;
+
+// Search against the complete server-side dataset, not just the current API page.
+function handleSearchInput(event) {
+  const value = event.target.value;
+  $("search").value = value;
+  $("catalog-search").value = value;
+  clearTimeout(searchRequestTimer);
+  searchRequestTimer = setTimeout(() => {
+    if (serverPagination) {
+      currentPage = 1;
+      requestServerMovies();
+    } else {
+      render();
+    }
+  }, 180);
+}
+
 // Render cards, metrics, pagination, charts, and the recommendation panel.
 function render(resetPage = true) {
   if (resetPage) currentPage = 1;
@@ -384,7 +400,7 @@ function updateDecadeChart(shown) {
         .join("")
     : '<span class="chart-empty">No decade data for this selection.</span>';
 }
-function requestServerMovies() { const params = new URLSearchParams({search: $('catalog-search')?.value || $('search').value || '', genre: $('genre').value || '', min_rating: $('rating')?.value || '0', year_from: $('filter-year-slider')?.value || '1900', sort: $('sort').value || 'consensus', page: currentPage, page_size: pageSize}); fetch(`/api/movies?${params.toString()}`).then(response => response.ok ? response.json() : Promise.reject(new Error(`API request failed: ${response.status}`))).then(payload => { movies = payload.movies; serverPagination = payload; render(false); $('data-source').textContent = `PYTHON API · ${payload.total_count} RESULTS`; }).catch(error => console.warn('Server filtering unavailable; using local filtering.', error)); }
+function requestServerMovies() { const params = new URLSearchParams({search: $('catalog-search')?.value || $('search').value || '', genre: $('genre').value || '', min_rating: $('rating')?.value || '0', year_from: $('filter-year-slider')?.value || '1900', sort: $('sort').value || 'consensus', page: currentPage, page_size: pageSize}); fetch(`/api/movies?${params.toString()}`).then(response => response.ok ? response.json() : Promise.reject(new Error(`API request failed: ${response.status}`))).then(payload => { movies = payload.movies; serverPagination = payload; render(false); $('data-source').textContent = `PYTHON API · ${payload.total_count} RESULTS`; }).catch(error => { console.warn('Server filtering unavailable; using local filtering.', error); render(); }); }
 function renderYearTrend(years) {
   const container = $('year-trend');
   if (!container || !years.length) return;
