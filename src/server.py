@@ -43,6 +43,7 @@ def movies_api():
     genre = request.args.get("genre", "").strip()
     min_rating = float(request.args.get("min_rating", 0) or 0)
     year_from = int(request.args.get("year_from", 0) or 0)
+    year_to = int(request.args.get("year_to", 0) or 0)
     sort = request.args.get("sort", "consensus")
     page = max(1, int(request.args.get("page", 1) or 1))
     page_size = min(100, max(1, int(request.args.get("page_size", 24) or 24)))
@@ -59,6 +60,8 @@ def movies_api():
         movies = movies[movies["rating"] >= min_rating]
     if year_from:
         movies = movies[movies["release_year"] >= year_from]
+    if year_to:
+        movies = movies[movies["release_year"] <= year_to]
 
     # Map public query names to dataframe columns.
     sort_columns = {"consensus": "consensus", "rating": "rating", "votes": "vote_count", "vote_count": "vote_count", "popularity": "popularity", "year": "release_year", "title": "title"}
