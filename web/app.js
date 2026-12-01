@@ -202,6 +202,19 @@ function setupNavbar() {
 let currentPage = 1;
 const pageSize = 24;
 let searchRequestTimer;
+let yearFilterMin = 1900;
+let yearFilterMax = new Date().getFullYear();
+
+function configureYearFilter(yearMin, yearMax) {
+  yearFilterMin = Number(yearMin) || 1900;
+  yearFilterMax = Number(yearMax) || yearFilterMin;
+  const slider = $("filter-year-slider");
+  if (!slider) return;
+  slider.min = yearFilterMin;
+  slider.max = yearFilterMax;
+  slider.value = Math.min(Math.max(Number(slider.value) || yearFilterMin, yearFilterMin), yearFilterMax);
+  $("filter-year-val").textContent = `${slider.value}–${yearFilterMax}`;
+}
 
 // Search against the complete server-side dataset, not just the current API page.
 function handleSearchInput(event) {
@@ -225,10 +238,10 @@ function render(resetPage = true) {
   const query = ($("catalog-search")?.value || $("search").value).toLowerCase();
   const genre = $("genre").value;
   const minimumRating = Number($("rating")?.value || 0);
-  const minimumYear = Number($("filter-year-slider")?.value || 1900);
+  const minimumYear = Number($("filter-year-slider")?.value || yearFilterMin);
   const sort = $("sort").value;
   const yearLabel = $("filter-year-val");
-  if (yearLabel) yearLabel.textContent = `${minimumYear}–2025`;
+  if (yearLabel) yearLabel.textContent = `${minimumYear}–${yearFilterMax}`;
   currentShown = movies.filter(
     (m) =>
       (m.title.toLowerCase().includes(query) || (m.director || '').toLowerCase().includes(query)) &&
@@ -284,7 +297,7 @@ function resetFilters() {
   $("search").value = "";
   $("genre").value = "";
   $("rating").value = "0";
-  $("filter-year-slider").value = "1900";
+  $("filter-year-slider").value = String(yearFilterMin);
   $("sort").value = "consensus";
   activeDecade = null;
   serverPagination = null;
@@ -400,7 +413,7 @@ function updateDecadeChart(shown) {
         .join("")
     : '<span class="chart-empty">No decade data for this selection.</span>';
 }
-function requestServerMovies() { const params = new URLSearchParams({search: $('catalog-search')?.value || $('search').value || '', genre: $('genre').value || '', min_rating: $('rating')?.value || '0', year_from: $('filter-year-slider')?.value || '1900', sort: $('sort').value || 'consensus', page: currentPage, page_size: pageSize}); fetch(`/api/movies?${params.toString()}`).then(response => response.ok ? response.json() : Promise.reject(new Error(`API request failed: ${response.status}`))).then(payload => { movies = payload.movies; serverPagination = payload; render(false); $('data-source').textContent = `PYTHON API · ${payload.total_count} RESULTS`; }).catch(error => { console.warn('Server filtering unavailable; using local filtering.', error); render(); }); }
+function requestServerMovies() { const params = new URLSearchParams({search: $('catalog-search')?.value || $('search').value || '', genre: $('genre').value || '', min_rating: $('rating')?.value || '0', year_from: $('filter-year-slider')?.value || String(yearFilterMin), sort: $('sort').value || 'consensus', page: currentPage, page_size: pageSize}); fetch(`/api/movies?${params.toString()}`).then(response => response.ok ? response.json() : Promise.reject(new Error(`API request failed: ${response.status}`))).then(payload => { movies = payload.movies; serverPagination = payload; configureYearFilter(payload.year_min, payload.year_max); render(false); $('data-source').textContent = `PYTHON API · ${payload.total_count} RESULTS`; }).catch(error => { console.warn('Server filtering unavailable; using local filtering.', error); render(); }); }
 function renderYearTrend(years) {
   const container = $('year-trend');
   if (!container || !years.length) return;
@@ -491,6 +504,7 @@ fetch("/api/movies")
     // the first 24 records are treated as the complete local dataset and the
     // pager never knows that additional CSV records exist.
     serverPagination = text;
+    configureYearFilter(text.year_min, text.year_max);
     movies.forEach(
       (movie) => (movie.consensus = consensusScore(movie, movies)),
     );
@@ -501,6 +515,10 @@ fetch("/api/movies")
   .catch((error) => {
     console.warn('Live CSV unavailable; using sample fallback.', error);
     movies = fallbackMovies;
+    configureYearFilter(
+      Math.min(...movies.map((movie) => Number(movie.release_year))),
+      Math.max(...movies.map((movie) => Number(movie.release_year))),
+    );
     movies.forEach(
       (movie) => (movie.consensus = consensusScore(movie, movies)),
     );

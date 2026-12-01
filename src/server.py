@@ -47,6 +47,9 @@ def movies_api():
     sort = request.args.get("sort", "consensus")
     page = max(1, int(request.args.get("page", 1) or 1))
     page_size = min(100, max(1, int(request.args.get("page_size", 24) or 24)))
+    catalog_years = movies.loc[movies["release_year"] > 0, "release_year"]
+    year_min = int(catalog_years.min()) if len(catalog_years) else 1900
+    year_max = int(catalog_years.max()) if len(catalog_years) else year_min
 
     # Apply filters before pagination so total_pages describes the filtered set.
     if search:
@@ -72,7 +75,7 @@ def movies_api():
     page = min(page, total_pages)
     start = (page - 1) * page_size
     payload = movies.iloc[start:start + page_size].to_dict(orient="records")
-    return jsonify({"count": len(payload), "total_count": total_count, "page": page, "page_size": page_size, "total_pages": total_pages, "movies": payload})
+    return jsonify({"count": len(payload), "total_count": total_count, "page": page, "page_size": page_size, "total_pages": total_pages, "year_min": year_min, "year_max": year_max, "movies": payload})
 
 
 @app.get("/api/health")
