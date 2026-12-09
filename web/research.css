@@ -316,6 +316,12 @@ select {
   color: #64748b;
   font: 10px "JetBrains Mono";
 }
+.chart-methodology {
+  max-width: 680px;
+  margin: 10px 0 0;
+  color: #94a3b8;
+  font: 12px/1.6 "Plus Jakarta Sans";
+}
 .movie-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
