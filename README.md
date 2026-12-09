@@ -91,6 +91,10 @@ The dashboard calculates a Bayesian consensus ranking from rating and vote count
 
 Movie metadata and poster paths are supplied by [TMDB](https://www.themoviedb.org/). CineScope uses the TMDB API but is not endorsed or certified by TMDB. When the live dataset is used, retain appropriate TMDB attribution and follow the [TMDB API terms](https://www.themoviedb.org/api-terms-of-use).
 
+## For the Future
+
+Maybe one day we would like to improve on adding more features and improvements to the cite, such as a better recommendation system, or more charts and statistics where you are able to download and export them. Another thing to consider is being able to host our project onto the cloud
+
 ## License
 
 This project is licensed under the MIT License.
