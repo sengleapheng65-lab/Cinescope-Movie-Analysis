@@ -20,6 +20,9 @@ npm-debug.log*
 .idea/
 .vscode/
 
+# API-generated movie data; keep the tracked data/movies.csv sample available
+data/live_movies.csv
+
 # Build files
 dist/
 build/
