@@ -62,7 +62,7 @@ export TMDB_API_TOKEN="your-token-here"
 python -m src.data_collection --pages 2
 ```
 
- The repository includes `data/movies.csv` as a small sample dataset for testing without credentials so you are able to test this project without using an API token. Though movie thumbnails will not be displayed. API-generated data is written to the ignored `data/live_movies.csv` file, so personal or deployment data is not committed. 
+The analysis command uses `data/live_movies.csv` when it exists and otherwise falls back to the sample `data/movies.csv`. API-generated data is written to the ignored `data/live_movies.csv` file, so personal or deployment data is not committed.
 
 API credentials should never be committed to the repository.
 
@@ -75,6 +75,8 @@ python -m src.server
 Then open <http://127.0.0.1:8000/>. The Flask API serves the movie dataset at `/api/movies` and reports its status at `/api/health`. It supports queries such as `/api/movies?search=nolan&min_rating=8&sort=consensus`.
 
 Additional Python endpoints include `/api/analytics` for overall rating statistics, yearly rating summaries, decade, and genre summaries, and `/api/recommendations?title=Interstellar` for similar-film recommendations. The analysis command exports overall statistics to `outputs/rating_summary.csv` and yearly average, median, and standard-deviation data to `outputs/rating_trends_by_year.csv` and `outputs/rating_trends_by_year.png`.
+
+You can run python -m src.analysis again and look at the output files for png/csv files for charts and statistics. 
 
 ## Dataset Fields
 

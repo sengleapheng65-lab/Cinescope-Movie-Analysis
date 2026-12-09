@@ -11,11 +11,24 @@ import pandas as pd
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("data/movies.csv"))
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=None,
+        help="CSV input; defaults to data/live_movies.csv when present, otherwise data/movies.csv",
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
     args = parser.parse_args()
 
-    movies = pd.read_csv(args.input)
+    input_path = args.input
+    if input_path is None:
+        input_path = next(
+            (path for path in (Path("data/live_movies.csv"), Path("data/movies.csv")) if path.exists()),
+            None,
+        )
+    if input_path is None:
+        parser.error("No movie CSV found; provide --input or collect sample/live data first")
+    movies = pd.read_csv(input_path)
     movies["rating"] = pd.to_numeric(movies["rating"], errors="coerce")
     movies["release_year"] = pd.to_numeric(movies["release_year"], errors="coerce")
     args.output_dir.mkdir(parents=True, exist_ok=True)

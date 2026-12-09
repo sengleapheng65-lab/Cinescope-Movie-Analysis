@@ -20,8 +20,13 @@ npm-debug.log*
 .idea/
 .vscode/
 
-# API-generated movie data; keep the tracked data/movies.csv sample available
+# Local and API-generated movie data
 data/live_movies.csv
+data/movies.csv
+
+# Generated analysis artifacts; keep the directory placeholder
+outputs/*
+!outputs/.gitkeep
 
 # Build files
 dist/
