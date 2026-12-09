@@ -8,15 +8,21 @@ import pandas as pd
 from flask import Flask, jsonify, request, send_from_directory
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_PATH = ROOT / "data" / "movies.csv"
+SAMPLE_DATA_PATH = ROOT / "data" / "movies.csv"
+LIVE_DATA_PATH = ROOT / "data" / "live_movies.csv"
 WEB_PATH = ROOT / "web"
 
 app = Flask(__name__, static_folder=str(WEB_PATH), static_url_path="/web")
 
 
+def data_path() -> Path:
+    """Use API-generated data when available, otherwise use the sample dataset."""
+    return LIVE_DATA_PATH if LIVE_DATA_PATH.exists() else SAMPLE_DATA_PATH
+
+
 def load_movies() -> pd.DataFrame:
     # Load the CSV on each request so newly collected data is immediately visible.
-    movies = pd.read_csv(DATA_PATH).fillna("")
+    movies = pd.read_csv(data_path()).fillna("")
     ratings = pd.to_numeric(movies["rating"], errors="coerce").fillna(0)
     votes = pd.to_numeric(movies["vote_count"], errors="coerce").fillna(0)
     movies["popularity"] = pd.to_numeric(movies["popularity"], errors="coerce").fillna(0)
@@ -80,7 +86,7 @@ def movies_api():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"status": "ok", "dataset": str(DATA_PATH.name), "records": len(load_movies())})
+    return jsonify({"status": "ok", "dataset": data_path().name, "records": len(load_movies())})
 
 
 @app.get("/api/analytics")

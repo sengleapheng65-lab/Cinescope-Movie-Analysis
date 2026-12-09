@@ -7,4 +7,4 @@ python -m src.data_collection --sample
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/web/>. The interface loads `data/movies.csv` when available and falls back to a small built-in sample dataset.
+Open <http://localhost:8000/web/>. The server uses the API-generated `data/live_movies.csv` when available and otherwise uses the tracked sample dataset at `data/movies.csv`.

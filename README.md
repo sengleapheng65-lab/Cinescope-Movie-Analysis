@@ -55,14 +55,14 @@ python -m src.data_collection --sample
 python -m src.analysis
 ```
 
-The sample workflow writes `data/movies.csv` and analysis results to `outputs/`.
-
 For live data, create a TMDB API Read Access Token and set it in your shell:
 
 ```bash
 export TMDB_API_TOKEN="your-token-here"
 python -m src.data_collection --pages 2
 ```
+
+ The repository includes `data/movies.csv` as a small sample dataset for testing without credentials so you are able to test this project without using an API token. Though movie thumbnails will not be displayed. API-generated data is written to the ignored `data/live_movies.csv` file, so personal or deployment data is not committed. 
 
 API credentials should never be committed to the repository.
 

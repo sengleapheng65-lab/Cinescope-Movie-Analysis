@@ -99,12 +99,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample", action="store_true", help="write sample data without an API token")
     parser.add_argument("--pages", type=int, default=1, help="number of TMDB pages to collect")
-    parser.add_argument("--output", type=Path, default=Path("data/movies.csv"))
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="CSV destination; defaults to data/movies.csv for --sample and data/live_movies.csv for API data",
+    )
     args = parser.parse_args()
 
     if args.pages < 1:
         parser.error("--pages must be at least 1")
     token = os.environ.get("TMDB_API_TOKEN")
+    output = args.output or Path("data/movies.csv" if args.sample else "data/live_movies.csv")
     if args.sample:
         movies = sample_dataframe()
     elif token:
@@ -115,9 +121,9 @@ def main() -> None:
     if "poster_path" not in movies.columns:
         movies["poster_path"] = ""
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    movies.to_csv(args.output, index=False)
-    print(f"Saved {len(movies)} movies to {args.output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    movies.to_csv(output, index=False)
+    print(f"Saved {len(movies)} movies to {output}")
 
 
 if __name__ == "__main__":
